@@ -17,7 +17,11 @@ test("the picker follows the host menu palette when its portal has no Blueprint 
           <button class="roamjs-smartblocks-workflow"><span class="bp3-text-overflow-ellipsis">Other workflow</span></button>
         </div>
         <div class="roamjs-smartblocks-preview-title">Preview</div>
-        <footer class="roamjs-smartblocks-footer">Run</footer>
+        <footer class="roamjs-smartblocks-footer">
+          <button class="bp3-button" aria-expanded="true"><span class="bp3-button-text">Preview on</span></button>
+          <button class="bp3-button" aria-pressed="true"><span class="bp3-button-text">Pin on</span></button>
+          <button class="bp3-button"><span class="bp3-button-text">Run</span></button>
+        </footer>
       </div>
     </div>`);
   await page.addStyleTag({ content: smartblocksMenuStyles });
@@ -55,6 +59,10 @@ test("the picker follows the host menu palette when its portal has no Blueprint 
     "color",
     "rgb(34, 34, 34)",
   );
+  for (const label of ["Preview on", "Pin on"]) {
+    await expect(picker.getByText(label)).toHaveCSS("color", "rgb(255, 255, 255)");
+  }
+  await expect(picker.getByText("Run", { exact: true })).toHaveCSS("color", "rgb(34, 34, 34)");
   await palette.evaluate((element) => element.remove());
   await expect(picker).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });

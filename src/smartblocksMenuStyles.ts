@@ -103,10 +103,11 @@ const smartblocksMenuStyles = `
 .roamjs-smartblocks-footer .bp3-button:is([aria-expanded="true"], [aria-pressed="true"]):hover {
   /* Roam themes can apply minimal-button colors with !important. */
   --bc-button__minimal: var(--smartblocks-active-fill);
+  --smartblocks-active-text: var(--co-menu__item--active);
   background-color: var(--smartblocks-active-fill);
   border-radius: 2px;
 }
-.roamjs-smartblocks-footer .bp3-button-text { color: var(--smartblocks-footer-text); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.roamjs-smartblocks-footer .bp3-button-text { color: var(--smartblocks-active-text, var(--smartblocks-footer-text)); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .roamjs-smartblocks-keys { display: inline-flex; gap: 2px; }
 .roamjs-smartblocks-footer .bp3-button:disabled { opacity: 0.5; }
 .roamjs-smartblocks-footer .roamjs-smartblocks-run { font-weight: 700; }
