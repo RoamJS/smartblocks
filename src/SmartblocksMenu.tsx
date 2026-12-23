@@ -1,4 +1,4 @@
-import { Button, Menu, Popover, Position } from "@blueprintjs/core";
+import { Button, Classes, Menu, Popover, Position } from "@blueprintjs/core";
 import React, {
   useCallback,
   useLayoutEffect,
@@ -338,187 +338,191 @@ const SmartblocksMenu = ({
       autoFocus={false}
       enforceFocus={false}
       content={
-        <div
-          className={`roamjs-smartblocks-picker${previewOpen ? " is-preview-open" : ""}`}
-          aria-label="SmartBlocks menu"
-          onMouseDown={(event): void => {
-            event.preventDefault();
-            if (!isRunControl(event.target)) event.stopPropagation();
-          }}
-          onClick={(event): void => {
-            // Roam needs the run click to leave edit mode and commit the block.
-            if (!isRunControl(event.target)) event.stopPropagation();
-          }}
-        >
-          <div className="roamjs-smartblocks-menu-column min-w-0">
-            <Menu
-              className="roamjs-smartblock-menu relative"
-              ulRef={setMenuNode}
-              role="listbox"
-              aria-label="SmartBlock workflows"
-            >
-              {workflows.length ? (
-                workflows.map((workflow, i) => (
-                  <React.Fragment key={workflow.uid}>
-                    {!isSearching &&
-                      i > 0 &&
-                      workflows[i - 1].pinned &&
-                      !workflow.pinned && (
-                        <li
-                          className="roamjs-smartblocks-pin-divider"
-                          role="presentation"
-                        />
-                      )}
-                    <li
-                      className={`roamjs-smartblocks-menu-row${i === index ? " is-active" : ""}`}
-                      role="presentation"
-                      onMouseEnter={(): void => setActiveIndex(i)}
-                    >
-                      <Button
-                        minimal
-                        alignText="left"
-                        className="roamjs-smartblocks-workflow"
-                        icon={
-                          PREDEFINED_REGEX.test(workflow.uid) ? "cog" : "cube"
-                        }
-                        role="option"
-                        aria-selected={i === index}
-                        data-uid={workflow.uid}
-                        data-name={workflow.name}
-                        onClick={(): void => onSelect(i, true)}
-                        text={
-                          <span className="bp3-text-overflow-ellipsis">
-                            {workflow.displayName
-                              .split(/<b>(.*?)<\/b>/)
-                              .map((part, partIndex) =>
-                                partIndex % 2 ? (
-                                  <b key={partIndex}>{part}</b>
-                                ) : (
-                                  <React.Fragment key={partIndex}>
-                                    {part}
-                                  </React.Fragment>
-                                ),
-                              )}
-                          </span>
-                        }
-                      />
-                      <Button
-                        minimal
-                        small
-                        icon="pin"
-                        className="roamjs-smartblocks-pin"
-                        aria-label={`${workflow.pinned ? "Unpin" : "Pin"} ${workflow.name}`}
-                        aria-pressed={workflow.pinned}
-                        title={
-                          workflow.pinned ? "Unpin workflow" : "Pin workflow"
-                        }
-                        onClick={(): void => togglePin(workflow.uid)}
-                      />
-                    </li>
-                  </React.Fragment>
-                ))
-              ) : (
-                <li role="presentation" className="roamjs-smartblocks-empty">
-                  No Workflows Found
-                </li>
-              )}
-            </Menu>
-            <footer className="roamjs-smartblocks-footer">
-              <Button
-                minimal
-                aria-expanded={previewOpen}
-                aria-keyshortcuts={previewOpen ? "ArrowLeft" : "ArrowRight"}
-                onClick={(): void => setPreviewOpen(!previewOpen)}
-                text={
-                  <>
-                    Preview
-                    <kbd aria-hidden="true">{previewOpen ? "←" : "→"}</kbd>
-                  </>
-                }
-              />
-              <span
-                className="roamjs-smartblocks-footer-divider"
-                aria-hidden="true"
-              />
-              <Button
-                minimal
-                disabled={!selected}
-                aria-pressed={selected?.pinned ?? false}
-                aria-keyshortcuts="Control+Shift+Enter"
-                title={selected?.pinned ? "Unpin workflow" : "Pin workflow"}
-                onClick={(): void => {
-                  if (selected) togglePin(selected.uid);
-                }}
-                text={
-                  <>
-                    Pin
-                    <span className="roamjs-smartblocks-keys" aria-hidden="true">
-                      <kbd>ctrl</kbd>
-                      <kbd>shift</kbd>
-                      <kbd>↵</kbd>
-                    </span>
-                  </>
-                }
-              />
-              <span
-                className="roamjs-smartblocks-footer-divider"
-                aria-hidden="true"
-              />
-              <Button
-                minimal
-                disabled={!selected || PREDEFINED_REGEX.test(selected.uid)}
-                aria-keyshortcuts="Shift+Enter"
-                title={
-                  selected && PREDEFINED_REGEX.test(selected.uid)
-                    ? "Built-in workflows have no source block"
-                    : "Open workflow source in the right sidebar"
-                }
-                onClick={openSource}
-                text={
-                  <>
-                    Source
-                    <span className="roamjs-smartblocks-keys" aria-hidden="true">
-                      <kbd>shift</kbd>
-                      <kbd>↵</kbd>
-                    </span>
-                  </>
-                }
-              />
-              <span
-                className="roamjs-smartblocks-footer-divider"
-                aria-hidden="true"
-              />
-              <Button
-                minimal
-                className="roamjs-smartblocks-run"
-                disabled={!selected}
-                aria-keyshortcuts="Enter"
-                onClick={(): void => onSelect(index, true)}
-                text={
-                  <>
-                    Run<kbd aria-hidden="true">↵</kbd>
-                  </>
-                }
-              />
-            </footer>
-          </div>
-          {previewOpen &&
-            (selected ? (
-              <WorkflowPreview
-                key={selected.uid}
-                uid={selected.uid}
-                name={selected.name}
-                children={selected.children}
-              />
-            ) : (
-              <aside
-                className="roamjs-smartblocks-preview"
-                aria-label="Workflow preview"
+        // Sections, because some themes recolor every div but not the ul in a real menu.
+        <section className={`${Classes.MENU} roamjs-smartblocks-surface`}>
+          <section
+            role="group"
+            className={`roamjs-smartblocks-picker${previewOpen ? " is-preview-open" : ""}`}
+            aria-label="SmartBlocks menu"
+            onMouseDown={(event): void => {
+              event.preventDefault();
+              if (!isRunControl(event.target)) event.stopPropagation();
+            }}
+            onClick={(event): void => {
+              // Roam needs the run click to leave edit mode and commit the block.
+              if (!isRunControl(event.target)) event.stopPropagation();
+            }}
+          >
+            <section className="roamjs-smartblocks-menu-column min-w-0">
+              <Menu
+                className="roamjs-smartblock-menu relative"
+                ulRef={setMenuNode}
+                role="listbox"
+                aria-label="SmartBlock workflows"
               >
-                No workflow selected.
-              </aside>
-            ))}
-        </div>
+                {workflows.length ? (
+                  workflows.map((workflow, i) => (
+                    <React.Fragment key={workflow.uid}>
+                      {!isSearching &&
+                        i > 0 &&
+                        workflows[i - 1].pinned &&
+                        !workflow.pinned && (
+                          <li
+                            className="roamjs-smartblocks-pin-divider"
+                            role="presentation"
+                          />
+                        )}
+                      <li
+                        className={`roamjs-smartblocks-menu-row${i === index ? " is-active" : ""}`}
+                        role="presentation"
+                        onMouseEnter={(): void => setActiveIndex(i)}
+                      >
+                        <Button
+                          minimal
+                          alignText="left"
+                          className="roamjs-smartblocks-workflow"
+                          icon={
+                            PREDEFINED_REGEX.test(workflow.uid) ? "cog" : "cube"
+                          }
+                          role="option"
+                          aria-selected={i === index}
+                          data-uid={workflow.uid}
+                          data-name={workflow.name}
+                          onClick={(): void => onSelect(i, true)}
+                          text={
+                            <span className="bp3-text-overflow-ellipsis">
+                              {workflow.displayName
+                                .split(/<b>(.*?)<\/b>/)
+                                .map((part, partIndex) =>
+                                  partIndex % 2 ? (
+                                    <b key={partIndex}>{part}</b>
+                                  ) : (
+                                    <React.Fragment key={partIndex}>
+                                      {part}
+                                    </React.Fragment>
+                                  ),
+                                )}
+                            </span>
+                          }
+                        />
+                        <Button
+                          minimal
+                          small
+                          icon="pin"
+                          className="roamjs-smartblocks-pin"
+                          aria-label={`${workflow.pinned ? "Unpin" : "Pin"} ${workflow.name}`}
+                          aria-pressed={workflow.pinned}
+                          title={
+                            workflow.pinned ? "Unpin workflow" : "Pin workflow"
+                          }
+                          onClick={(): void => togglePin(workflow.uid)}
+                        />
+                      </li>
+                    </React.Fragment>
+                  ))
+                ) : (
+                  <li role="presentation" className="roamjs-smartblocks-empty">
+                    No Workflows Found
+                  </li>
+                )}
+              </Menu>
+              <footer className="roamjs-smartblocks-footer">
+                <Button
+                  minimal
+                  aria-expanded={previewOpen}
+                  aria-keyshortcuts={previewOpen ? "ArrowLeft" : "ArrowRight"}
+                  onClick={(): void => setPreviewOpen(!previewOpen)}
+                  text={
+                    <>
+                      Preview
+                      <kbd aria-hidden="true">{previewOpen ? "←" : "→"}</kbd>
+                    </>
+                  }
+                />
+                <span
+                  className="roamjs-smartblocks-footer-divider"
+                  aria-hidden="true"
+                />
+                <Button
+                  minimal
+                  disabled={!selected}
+                  aria-pressed={selected?.pinned ?? false}
+                  aria-keyshortcuts="Control+Shift+Enter"
+                  title={selected?.pinned ? "Unpin workflow" : "Pin workflow"}
+                  onClick={(): void => {
+                    if (selected) togglePin(selected.uid);
+                  }}
+                  text={
+                    <>
+                      Pin
+                      <span className="roamjs-smartblocks-keys" aria-hidden="true">
+                        <kbd>ctrl</kbd>
+                        <kbd>shift</kbd>
+                        <kbd>↵</kbd>
+                      </span>
+                    </>
+                  }
+                />
+                <span
+                  className="roamjs-smartblocks-footer-divider"
+                  aria-hidden="true"
+                />
+                <Button
+                  minimal
+                  disabled={!selected || PREDEFINED_REGEX.test(selected.uid)}
+                  aria-keyshortcuts="Shift+Enter"
+                  title={
+                    selected && PREDEFINED_REGEX.test(selected.uid)
+                      ? "Built-in workflows have no source block"
+                      : "Open workflow source in the right sidebar"
+                  }
+                  onClick={openSource}
+                  text={
+                    <>
+                      Source
+                      <span className="roamjs-smartblocks-keys" aria-hidden="true">
+                        <kbd>shift</kbd>
+                        <kbd>↵</kbd>
+                      </span>
+                    </>
+                  }
+                />
+                <span
+                  className="roamjs-smartblocks-footer-divider"
+                  aria-hidden="true"
+                />
+                <Button
+                  minimal
+                  className="roamjs-smartblocks-run"
+                  disabled={!selected}
+                  aria-keyshortcuts="Enter"
+                  onClick={(): void => onSelect(index, true)}
+                  text={
+                    <>
+                      Run<kbd aria-hidden="true">↵</kbd>
+                    </>
+                  }
+                />
+              </footer>
+            </section>
+            {previewOpen &&
+              (selected ? (
+                <WorkflowPreview
+                  key={selected.uid}
+                  uid={selected.uid}
+                  name={selected.name}
+                  children={selected.children}
+                />
+              ) : (
+                <aside
+                  className="roamjs-smartblocks-preview"
+                  aria-label="Workflow preview"
+                >
+                  No workflow selected.
+                </aside>
+              ))}
+          </section>
+        </section>
       }
     />
   );
