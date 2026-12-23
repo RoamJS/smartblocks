@@ -52,6 +52,7 @@ const menuFixture = ({
   // Use the real menu, editor events and React lifecycle without Roam services.
   const stubs: Record<string, unknown> = {
     "@blueprintjs/core": {
+      Classes: { MENU: "bp3-menu" },
       Button: ({
         className,
         text,
@@ -192,6 +193,20 @@ const menuFixture = ({
     },
   };
 };
+
+test("the picker sits on a Blueprint menu surface that themes can color", () => {
+  const menu = menuFixture({ initialText: "jj" });
+  try {
+    const picker = menu.document.querySelector(".roamjs-smartblocks-picker");
+    expect(picker?.parentElement?.classList.contains("bp3-menu")).toBe(true);
+    // Themes that recolor every div must not reach the picker's inherited text.
+    const surface = picker?.closest(".bp3-menu");
+    for (let el = menu.document.querySelector("footer")?.parentElement; el && el !== surface?.parentElement; el = el.parentElement)
+      expect(el.tagName).toBe("SECTION");
+  } finally {
+    menu.cleanup();
+  }
+});
 
 test("workflow labels expose the menu selectors used by legacy Roam themes", () => {
   const menu = menuFixture({ initialText: "jj" });
